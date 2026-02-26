@@ -1,0 +1,235 @@
+﻿html, body, #map {
+    height: 100%;
+    margin: 0;
+    font: 10pt "Open Sans", Arial, Helvetica, sans-serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+ul, ol {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.nav {
+    padding-left: 0;
+    margin-bottom: 0;
+    list-style: none;
+}
+
+    .nav > li {
+        position: relative;
+        display: block;
+    }
+
+        .nav > li > a {
+            position: relative;
+            display: block;
+            padding: 10px 15px;
+        }
+
+.navbar {
+    position: relative;
+    min-height: 50px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+}
+
+.navbar-inverse {
+    background-image: linear-gradient(to bottom,#449d44 0,#419641 100%);
+    border-color: #439b43;
+}
+
+    .navbar-inverse .navbar-brand {
+        color: #fff;
+    }
+
+    .navbar-inverse .navbar-nav > li > a {
+        color: #f5f5f5;
+        font-size: 18px;
+    }
+
+.ol-full-screen {
+    right: .5em;
+    top: 4.5em;
+}
+
+.ol-zoom {
+    bottom: 0.5em;
+    right: .5em;
+    top: unset;
+    left: unset;
+}
+
+.region {
+    top: 4.5em;
+    right: 26.5em;
+}
+
+.provincia {
+    top: 4.5em;
+    right: 18.5em;
+}
+
+.distrito {
+    top: 4.5em;
+    right: 11.5em;
+}
+
+.select {
+    right: .5em;
+    top: 7.5em;
+}
+
+.trash {
+    right: .5em;
+    top: 13.5em;
+}
+
+.ol-control {
+    box-shadow: 0px 1px 6px rgba(0, 0, 0, 0.4);
+    padding: 0px;
+}
+
+.ol-control button {
+    background-color: white;
+    color: #555;
+    height: 2em;
+    width: 2em;
+    outline: none;
+    margin: 0px;
+    cursor: pointer;
+}
+
+.ol-control button:focus, .ol-control button:hover {
+    text-decoration: none;
+    background-color: #fff;
+    color:black;
+}
+
+.ol-control button.region, .ol-control button.provincia, .ol-control button.distrito {
+    width: auto;
+    padding: 7px;
+    background-color: #fff;
+    cursor: pointer;
+}
+
+.full-screen .ol-full-screen, .full-screen .region, .full-screen .provincia, .full-screen .distrito {
+    top: .3em;
+}
+
+.full-screen .select{
+    top: 3.3em;
+}
+
+.full-screen .trash{
+    top: 9.3em;
+}
+
+button.active.on {
+    background-color: #449d44 !important;
+}
+
+button.active {
+    background-color: #5cb85c !important;
+    color: white !important;
+}
+
+.ol-control button.fancy-button {
+    background-color: white;
+    color: #555;
+    height: 2em;
+    width: 2em;
+}
+
+span.btnShort {
+    display: none;
+}
+
+
+@media (min-width: 768px) {
+    .navbar-fixed-top {
+        border-radius: 0;
+    }
+
+    .navbar-header {
+        float: left;
+    }
+
+    .navbar-nav > li {
+        float: left;
+    }
+
+        .navbar-nav > li > a {
+            padding-top: 15px;
+            padding-bottom: 15px;
+        }
+
+    .navbar-right {
+        float: right !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar.navbar-inverse.navbar-fixed-top {
+        display: none;
+    }
+
+    .ol-full-screen, .region, .provincia, .distrito {
+        top: .3em;
+    }
+
+    .region {
+        right: 11.6em;
+    }
+
+    .provincia {
+        right: 7.5em;
+    }
+
+    .distrito {
+        right: 4em;
+    }
+
+    .select {
+        top: 3.3em;
+    }
+
+    .trash {
+        top: 9.3em;
+    }
+
+    span.btnLarge {
+        display: none;
+    }
+
+    span.btnShort {
+        display: block;
+    }
+}
+
+.navbar-fixed-top {
+    position: fixed;
+    right: 0;
+    left: 0;
+    z-index: 1030;
+    top: 0;
+    border-width: 0 0 1px;
+}
+
+.navbar-brand {
+    float: left;
+    padding: 15px;
+    font-size: 18px;
+    line-height: 20px;
+    height: 20px;
+}
+
+@media (min-width: 1220px) {
+    .navbar-nav {
+        margin: 0;
+    }
+}
+

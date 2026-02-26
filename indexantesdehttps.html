@@ -1,0 +1,920 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Visor de mapas de Publicaciones</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="shortcut icon" href="http://iiap.org.pe/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="css/ol/v4.6.5/ol.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/navbar/navbar.css">
+    <link rel="stylesheet" href="css/search-nav/search-nav.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/table/table.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="css/slidebar-v2/gmaps-sidebar-white.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="fontawesome-5.2.0/css/solid.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="fontawesome-5.2.0/css/fontawesome.min.css" media="print" onload="this.media='all'">
+    <script src="js/visor/data.js" async></script>
+</head>
+<body>
+    <div class="navbar navbar-inverse navbar-fixed-top">
+        <div class="">
+            <div class="navbar-header">
+                <a class="navbar-brand text-bold" href="/">Visor Amazónico</a>
+            </div>
+            <ul class="nav navbar-nav">
+                <li>
+                    <a target="_blank" href="http://visores.iiap.gob.pe/publicaciones/interoperabilidad.html"><i class="fas fa-fw fa-handshake"></i> Interoperabilidad</a>
+                </li>
+            </ul>
+             <ul class="nav navbar-nav">
+                <li>
+                    <a target="_blank" href="http://visores.iiap.gob.pe/publicaciones/video.html"><i class="fas fa-fw fa-handshake"></i> Video</a>
+                </li>
+            </ul>
+            <ul class="nav navbar-nav navbar-right">
+                <li class="">
+                    <a href="http://3.225.128.158:8081/Login/"> <i class="fas fa-fw fa-sign-in-alt"></i> Intranet</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <button type="button" id="btnSelec" style="display:none;">Selección</button> 
+    <button type="button" id="btnDeselec" style="display:none;">Deselección</button>
+    <div id="map">
+        <div id="sidebar" class="sidebar collapsed" style="display:none;">
+            <!-- Nav tabs -->
+            <div class="sidebar-tabs">
+                <ul role="tablist">
+                    <li><a href="http://www.iiap.org.pe" target="_blank" title="IIAP"><img src="http://visores.iiap.gob.pe/publicaciones/images/logo-iiap.png" style="height:30px;margin-top: 5px;" /></a></li>
+                    <li><a href="#busqueda" role="tab" title="Búsqueda"><i class="fas fa-fw fa-search"></i></a></li>
+                    <!-- <li><a href="#lista-mapas" role="tab" title="Mapas"><i class="fas fa-fw fa-clone fa-rotate-270"></i></a></li> -->
+                    <!-- <li><a onclick="mapa.setZoom(5); mapa.setCenter(inicio);" title="Centrar el mapa"><i class="fas fa-fw fa-crosshairs"></i></a></li> -->
+                    <!-- <li><a href="#leyenda" onclick="mostrar_leyenda();" role="tab" title="Leyenda"><i class="fas fa-fw fa-info-circle"></i></a></li> -->
+                    <!-- <li><a href="#metadata" id="boton-metadata" role="tab" title="Consulta"><i class="fas fa-fw fa-map"></i></a></li> -->
+                    <!-- <li><a onclick="limpiar_mapa();" role="tab" title="Limpiar mapa"><i class="fas fa-fw fa-sync"></i></a></li> -->
+                </ul>
+                <ul id="listCelular" role="tablist">
+                    <li><a href="http://visores.iiap.gob.pe/publicaciones/interoperabilidad.html" title="Interoperabilidad" role="tab"><i class="fas fa-fw fa-handshake"></i></a></li>
+                    <li><a href="http://3.225.128.158:8081/Login/" title="Intranet" role="tab"><i class="fas fa-fw fa-sign-in-alt"></i></a></li>
+                </ul>
+            </div>
+            <!-- Tab panes -->
+            <div class="sidebar-content">
+                <!-- <div class="sidebar-pane" id="lista-mapas">
+                    <h1 class="sidebar-header">
+                        Mapas
+                        <span class="sidebar-close"><i class="fa fa-caret-left"></i></span>
+                    </h1>
+                </div>
+                <div class="sidebar-pane" id="profile">
+                    <h1 class="sidebar-header">Profile<span class="sidebar-close"><i class="fa fa-caret-left"></i></span></h1>
+                </div>
+                <div class="sidebar-pane" id="messages">
+                    <h1 class="sidebar-header">Messages<span class="sidebar-close"><i class="fa fa-caret-left"></i></span></h1>
+                </div>
+                <div class="sidebar-pane" id="settings">
+                    <h1 class="sidebar-header">Settings<span class="sidebar-close"><i class="fa fa-caret-left"></i></span></h1>
+                </div> -->
+
+
+                <div class="sidebar-pane active" id="busqueda">
+                    <h1 class="sidebar-header">Búsqueda<span class="sidebar-close"><i class="fa fa-caret-left"></i></span></h1>
+                    <div id="cntBusqueda" class="row">
+                        <form class="form-horizontal" action="">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <div class="input-group m-t-5">
+                                        <input id="txtBusqueda" type="search" class="form-control" placeholder="Buscar...">
+                                        <span class="input-group-btn">
+                                            <button id="btnSearch" class="btn btn-success" type="button">
+                                                <i class="fas fa-fw fa-search"></i>
+                                            </button>
+                                        </span>
+
+                                    </div>
+                                    <input type="search" style="display: none;" class="form-control" placeholder="Buscar...">
+                                </div>
+                                <div class="form-group">
+                                    <div class="panel panel-success m-b-0">
+                                        <div data-toggle="collapse" data-target="cntDetBusqueda" class="panel-heading">
+                                            <div class="row">
+                                                <div class="col-xs-10 col-sm-10 col-md-10 col-lg-11">
+                                                    <h5>Opciones Avanzadas</h5>
+                                                </div>
+                                                <div class="col-xs-2 col-sm-2 col-md-1 col-lg-1">
+                                                    <i class="fas fa-fw fa-chevron-down"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="cntDetBusqueda" class="collapsed in" style="height: auto;">
+                                            <div class="panel-body">
+                                                <div class="row">
+                                                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-6">
+                                                        <div class="form-group">
+                                                            <label class="campo">TIPO</label>
+                                                            <select class="form-control" id="ddlTipo"><option value="-1"> - TODOS - </option></select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-6">
+                                                        <div class="form-group">
+                                                            <label class="campo">AÑO PUBLICACIÓN</label>
+                                                            <select class="form-control" id="ddlAnoPub"><option value="-1"> - TODOS - </option></select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                                                        <div class="form-group">
+                                                            <label class="campo">AREA TEMÁTICA</label>
+                                                            <select class="form-control" id="ddlTema"><option value="-1"> - TODOS -  </option></select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="panel panel-success m-b-0">
+                                        <div data-toggle="collapse" data-target="cntUbiGeo" class="panel-heading">
+                                            <div class="row">
+                                                <div class="col-xs-10 col-sm-10 col-md-10 col-lg-11">
+                                                    <h5>Ubicación Geográfica</h5>
+                                                </div>
+                                                <div class="col-xs-2 col-sm-2 col-md-1 col-lg-1">
+                                                    <i class="fas fa-fw fa-chevron-down"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="cntUbiGeo" class="collapsed in" style="height: auto;">
+                                            <div class="panel-body">
+                                                <div class="row">
+                                                    <div class="col-xs-12 col-sm-6 col-md-6 col-lg-6">
+                                                        <div class="form-group">
+                                                            <label class="campo">DEPARTAMENTO</label>
+                                                            <select class="form-control" id="ddlDepartamento"><option value=""> - TODOS - </option></select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-12 col-sm-6 col-md-6 col-lg-6">
+                                                        <div class="form-group">
+                                                            <label class="campo">PROVINCIA</label>
+                                                            <select class="form-control" id="dllProvincias"><option value=""> - TODOS - </option></select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                                                        <div class="form-group">
+                                                            <label class="campo">DISTRITO</label>
+                                                            <select class="form-control" id="ddlDistrito"><option value=""> - TODOS -  </option></select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="text-center"><label>RESULTADOS</label></div>
+                                    <div id="ldBuscar" class="loader" style="display:none;"></div>
+                                    <div id="cntListaResultados" class="table-responsive">
+                                    </div>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                    <div id="ldBuscarId" class="loader m-t-40" style="display: none;"></div>
+                    <div id="cntDet" style="display:none;" class="row">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="info-lugar" style="display: none;"></div>
+    <div id="info-det" style="display: none;position: absolute;"></div>
+
+    <script src="js/ol/v4.6.5/ol.js"></script>
+    
+    <script src="js/slidebar-v2/ol3-sidebar.js"></script>
+    <script type="text/javascript">
+        var map;
+
+        window.app = {};
+        var app = window.app;
+
+        var zoom = 6;
+        var center = ol.proj.transform(
+            [-75, -4.4], 'EPSG:4326', 'EPSG:3857')
+        var rotation = 0;
+
+        /* Fast location url */
+        if (window.location.hash !== '') {
+            var hash = window.location.hash.replace('#map=', '');
+            var parts = hash.split('/');
+            if (parts.length === 4) {
+                zoom = parseInt(parts[0], 10);
+                center = [
+                    parseFloat(parts[1]),
+                    parseFloat(parts[2])
+                ];
+                rotation = parseFloat(parts[3]);
+            }
+        }
+
+        /* Add map layer */
+        var baseLayer = new ol.layer.Tile({
+            source: new ol.source.OSM({
+                projection: 'EPSG:3857',
+                url: 'http://mt{0-3}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+                attributions: [
+                ]
+            })
+        });
+
+        /* Add view */
+        var view = new ol.View({
+            center: center,
+            zoom: zoom,
+            rotation: rotation
+        });
+
+        /* Style point */
+        var styleFunction = (function (feature) {
+            console.log(feature);
+            /* jshint -W069 */
+            var styles = {};
+            var image = new ol.style.Circle({
+                radius: 5, /* 5 */
+                fill: new ol.style.Fill({ color: '#ff4444' }), //#ff4444
+                stroke: new ol.style.Stroke({ color: '#FFF', width: 1 })
+            });
+            styles['Point'] = [new ol.style.Style({
+                image: image,
+                text: new ol.style.Text({
+                    font: '12px Calibri,sans-serif',
+                    fill: new ol.style.Fill({
+                        color: '#000'
+                    }),
+                    stroke: new ol.style.Stroke({
+                        color: '#fff',
+                        width: 3
+                    })
+                })
+            })];
+            styles['default'] = [new ol.style.Style({
+                stroke: new ol.style.Stroke({
+                    color: 'skyblue',
+                    width: 3
+                }),
+                fill: new ol.style.Fill({
+                    color: 'rgba(0, 0, 0, 0.0)'
+                }),
+                image: image
+            })];
+            return function (feature, resolution) {
+                //styles['Point'][0].getText().setText(feature.get('idpublicacion').toString())
+                return styles[feature.getGeometry().getType()] || styles['default'];
+            };
+            /* jshint +W069 */
+        })();
+
+        /* Add layer of point features */
+        var pointsLayer = new ol.layer.Vector({
+            title: 'random points',
+            renderMode: 'image',
+            source: new ol.source.Vector({
+                url: 'http://3.225.128.158:8081/api/PublicacionApi/getAllPublicationPoints',
+                //api/PublicacionApi/getAllPublicationPoints
+                format: new ol.format.GeoJSON()
+            }),
+            style: styleFunction
+        });
+
+       /* Add layer of regions features */
+        var regionsLayer = new ol.layer.Vector({
+            renderMode: 'image',
+            title: 'regions',
+            source: new ol.source.Vector({
+                url: 'http://3.225.128.158:8081/api/PublicacionApi/getRegions',
+                //api/PublicacionApi/getProvincias
+                 //"GeoJson/provincias-topo.json"
+                //format: new ol.format.GeoJSON()
+                format: new ol.format.TopoJSON({
+                    layers: ['regions']
+                }),
+                overlaps: false
+            }),
+            style: styleFunction
+        });
+
+        /* Add layer of provincias features */
+        var provinciasLayer = new ol.layer.Vector({
+            renderMode: 'image',
+            title: 'provincia',
+            source: new ol.source.Vector({
+                url: 'http://3.225.128.158:8081/api/PublicacionApi/getProvincias',
+                 //"GeoJson/provincias-topo.json"
+                //format: new ol.format.GeoJSON()
+                format: new ol.format.TopoJSON({
+                    layers: ['provincias']
+                }),
+                overlaps: false
+            }),
+            style: styleFunction
+        });
+
+        /* Add layer of provincias features */
+        var distritoLayer = new ol.layer.Vector({
+            renderMode: 'image',
+            title: 'distritos',
+            source: new ol.source.Vector({
+                url: 'http://3.225.128.158:8081/api/PublicacionApi/getDistritos',
+                format: new ol.format.GeoJSON(),
+                //format: new ol.format.TopoJSON({
+                //    layers: ['distritos']
+                //}),
+                overlaps: false
+            }),
+            style: styleFunction
+        });
+
+        /* Add New Controls */
+
+        app.DepatamentoControl = function (opt_options) {
+
+            let options = opt_options || {};
+
+            let button = document.createElement('button');
+            button.setAttribute("id", "btnDepartamento");
+            button.innerHTML = '<span class="btnLarge">Departamento</span><span class="btnShort">DEP</span>';
+            button.classList.add("region");
+            button.classList.add("active")
+
+            button.addEventListener('click', btnDepartamento, false);
+            // button.addEventListener('touchstart', btnDepartamento, false);
+
+            let element = document.createElement('div');
+            element.className = 'region ol-unselectable ol-control';
+            element.appendChild(button);
+
+            ol.control.Control.call(this, {
+                element: element,
+                target: options.target
+            });
+
+        };
+        ol.inherits(app.DepatamentoControl, ol.control.Control);
+
+        app.ProvinciaControl = function (opt_options) {
+
+            let options = opt_options || {};
+
+            let button = document.createElement('button');
+            button.setAttribute("id", "btnProvincia");
+            button.innerHTML = '<span class="btnLarge">Provincia</span><span class="btnShort">PRO</span>';
+            button.classList.add("provincia");
+            button.classList.add("active");
+
+            button.addEventListener('click', btnProvincia, false);
+            // button.addEventListener('touchstart', btnProvincia, false);
+
+            let element = document.createElement('div');
+            element.className = 'provincia ol-unselectable ol-control';
+            element.appendChild(button);
+
+            ol.control.Control.call(this, {
+                element: element,
+                target: options.target
+            });
+
+        };
+        ol.inherits(app.ProvinciaControl, ol.control.Control);
+
+        app.DistritoControl = function (opt_options) {
+
+            let options = opt_options || {};
+
+            let button = document.createElement('button');
+            button.setAttribute("id", "btnDistrito");
+            button.innerHTML = '<span class="btnLarge">Distrito</span><span class="btnShort">DIS</span>';
+            button.classList.add("distrito");
+            button.classList.add("active");
+
+            button.addEventListener('click', btnDistrito, false);
+            // button.addEventListener('touchstart', btnDistrito, false);
+
+            let element = document.createElement('div');
+            element.className = 'distrito ol-unselectable ol-control';
+            element.appendChild(button);
+
+            ol.control.Control.call(this, {
+                element: element,
+                target: options.target
+            });
+
+        };
+        ol.inherits(app.DistritoControl, ol.control.Control);
+
+        app.TrashControl = function (opt_options) {
+
+            let options = opt_options || {};
+
+            let button = document.createElement('button');
+            button.setAttribute("id", "btnTrash");
+            button.setAttribute("title", "Limpiar");
+            button.innerHTML = '<i class="fas fa-fw fa-trash"></i>';
+
+            button.addEventListener('click', btnTrash, false);
+
+            let element = document.createElement('div');
+            element.className = 'trash ol-unselectable ol-control';
+            element.appendChild(button);
+
+            ol.control.Control.call(this, {
+                element: element,
+                target: options.target
+            });
+
+        };
+        ol.inherits(app.TrashControl, ol.control.Control);
+        
+        app.SelectControl = function (opt_options) {
+
+            let options = opt_options || {};
+            
+            let button = document.createElement('button');
+            button.setAttribute("id", "btnSelect");
+            button.setAttribute("title", "Seleccionar");
+            button.innerHTML = '<i class="fas fa-draw-polygon"></i>';
+
+            button.addEventListener('click', btnSelect, false);
+
+            let element = document.createElement('div');
+            element.className = 'select ol-unselectable ol-control';
+            element.appendChild(button);
+
+            ol.control.Control.call(this, {
+                element: element,
+                target: options.target
+            });
+        };
+        ol.inherits(app.SelectControl, ol.control.Control);
+
+
+        var departamento = true;
+        function btnDepartamento() {
+            console.log(this);
+            featureOverlay.getSource().clear();
+            featurePointed.getSource().clear();
+            drawingSource.clear();
+            ShowInformation("");
+            ShowInformationLugar("");
+            if (departamento) {
+                departamento = false;
+                map.removeLayer(regionsLayer)
+                document.getElementById("btnDepartamento").classList.remove("active");
+            } else {
+                departamento = true;
+                map.addLayer(regionsLayer)
+                document.getElementById("btnDepartamento").classList.add("active");
+            }
+        }
+
+        var provincia = true;
+        function btnProvincia() {
+            featureOverlay.getSource().clear();
+            featurePointed.getSource().clear();
+            drawingSource.clear();
+            ShowInformation("");
+            ShowInformationLugar("");
+            if (provincia) {
+                provincia = false;
+                map.removeLayer(provinciasLayer)
+                document.getElementById("btnProvincia").classList.remove("active");
+            } else {
+                provincia = true;
+                map.addLayer(provinciasLayer);
+                document.getElementById("btnProvincia").classList.add("active");
+            }
+        }
+
+        var distrito = true;
+        function btnDistrito() {
+            featureOverlay.getSource().clear();
+            featurePointed.getSource().clear();
+            drawingSource.clear();
+            ShowInformation("");
+            ShowInformationLugar("");
+            if (distrito) {
+                distrito = false;
+                map.removeLayer(distritoLayer);
+                document.getElementById("btnDistrito").classList.remove("active");
+            } else {
+                distrito = true;
+                map.addLayer(distritoLayer);
+                document.getElementById("btnDistrito").classList.add("active");
+            }
+        }
+
+        var trash = true;
+        function btnTrash() {
+            if (trash) {
+                // trash = false;
+                // map.removeLayer(distritoLayer);
+                // document.getElementById("btnDistrito").classList.remove("active");
+                featureOverlay.getSource().clear();
+                featurePointed.getSource().clear();
+                drawingLayer.getSource().clear();
+                ClearLocationFilter();
+                document.getElementById("ddlTipo").value = "";
+                document.getElementById("ddlAnoPub").value = "";
+                document.getElementById("ddlTema").value = "";
+                document.getElementById("txtBusqueda").value = "";
+                document.getElementById("cntDet").innerHTML = ""; 
+                document.getElementById("cntDet").style.display = 'none';
+                document.getElementById("cntBusqueda").style.display = '';
+                ClearSearchResults();
+            }
+        }
+
+        function btnSelect(){
+            SelectManualFeatures()
+        }
+
+        /* Initialise map */
+        function init() {
+            map = new ol.Map({
+                target: 'map',
+                //the type of rendered we want to use.
+                renderer: 'canvas',
+                view: view,
+                controls: ol.control.defaults({
+                    attribution: false,
+                    attributionOptions: {
+                        collapsible: false
+                    }
+                }).extend([
+                    new ol.control.ScaleLine(),
+                    new app.DepatamentoControl(),
+                    new app.ProvinciaControl(),
+                    new app.DistritoControl(),
+                    new app.TrashControl(),
+                    new app.SelectControl(),
+                    new ol.control.FullScreen()
+                ])
+            });
+            var sidebar = new ol.control.Sidebar({ element: 'sidebar', position: 'left' });
+
+            map.addControl(sidebar);
+            map.addLayer(baseLayer);
+            map.addLayer(regionsLayer);
+            map.addLayer(provinciasLayer);
+            map.addLayer(distritoLayer);
+            map.addOverlay(pointsLayer);
+        }
+
+        init();
+
+        /* //////////// ADD SELECTION */
+
+        /* add ol.collection to hold all selected features */
+        // var select = new ol.interaction.Select();
+        //map.addInteraction(select);
+        // var selectedFeatures = select.getFeatures();
+
+        /* //////////// ADD DRAWING */
+
+        /* The current drawing */
+        var sketch;
+
+        /* Add drawing vector source */
+        var drawingSource = new ol.source.Vector({
+            useSpatialIndex: false
+        });
+
+        /* Add drawing layer */
+        var drawingLayer = new ol.layer.Vector({
+            renderMode: 'image',
+            source: drawingSource,
+            style: new ol.style.Style({
+                fill: new ol.style.Fill({
+                color: 'rgba(255, 255, 255, 0.2)'
+                }),
+                stroke: new ol.style.Stroke({
+                color: '#506afa',
+                width: 2
+                })
+            })
+        });
+        map.addLayer(drawingLayer);
+
+        /* Declare interactions and listener globally so we
+            can attach listeners to them later. */
+        var draw;
+        var modify;
+        var listener;
+
+        //// Drawing interaction
+        draw = new ol.interaction.Draw({
+            source: drawingSource,
+            type: 'Polygon',
+            //only draw when Ctrl is pressed.
+            //condition: ol.events.condition.platformModifierKeyOnly
+        });
+        //map.addInteraction(draw);
+
+        ///* Deactivate select and delete any existing polygons.
+        //    Only one polygon drawn at a time. */
+        draw.on('drawstart', function (event) {
+            drawingSource.clear();
+            // selectedFeatures.clear();
+            featureOverlay.getSource().clear();
+            // select.setActive(false);
+            sketch = event.feature;
+            // let features = pointsLayer.getSource().getFeatures();
+
+            // listener = sketch.getGeometry().on('change', function (event) {
+                
+            //     let polygon = event.target;
+
+            //     if(polygon.getArea() == 0) return false; 
+
+            //     selectedFeatures.clear();
+                
+            //     for (let i = 0, j = features.length; i < j; i++) {
+
+            //         if (polygon.intersectsExtent(features[i].getGeometry().getExtent())) {
+            //             selectedFeatures.push(features[i]);
+            //         }
+            //     }
+            // });
+        }, this);
+
+
+        ///* Reactivate select after 300ms (to avoid single click trigger)
+        //    and create final set of selected features. */
+        draw.on('drawend', function (event) {
+            sketch = null;
+            // delaySelectActivate();
+            // selectedFeatures.clear();
+            featureOverlay.getSource().clear();
+
+            let polygon = event.feature.getGeometry();
+            let features = pointsLayer.getSource().getFeatures();
+
+            for (let i = 0, j = features.length; i < j;i++) {
+                if (polygon.intersectsExtent(features[i].getGeometry().getExtent())) {
+                    featureOverlay.getSource().addFeature(features[i]);
+                }
+            }
+
+            //Show selected features
+            if (featureOverlay.getSource().getFeatures().length > 0) {
+                setTimeout(function () {
+                    ShowSelectedFeaturesInfo();
+                }, 300);
+            }
+
+        });
+
+
+        ///* Modify polygons interaction */
+
+        // var modify = new ol.interaction.Modify({
+        //     //only allow modification of drawn polygons
+        //     features: drawingSource.getFeaturesCollection()
+        // });
+        // map.addInteraction(modify);
+
+        /* Point features select/deselect as you move polygon.
+            Deactivate select interaction. */
+        // modify.on('modifystart', function (event) {
+        //     sketch = event.features;
+        //     select.setActive(false);
+        //     listener = event.features.getArray()[0].getGeometry().on('change', function (event) {
+        //         // clear features so they deselect when polygon moves away
+        //         selectedFeatures.clear();
+        //         var polygon = event.target;
+        //         var features = pointsLayer.getSource().getFeatures();
+
+        //         for (var i = 0; i < features.length; i++) {
+        //             if (polygon.intersectsExtent(features[i].getGeometry().getExtent())) {
+        //                 selectedFeatures.push(features[i]);
+        //             }
+        //         }
+        //     });
+        // }, this);
+
+        ///* Reactivate select function */
+        // modify.on('modifyend', function (event) {
+        //     sketch = null;
+        //     featureOverlay.getSource().clear();
+        //     var polygon = event.features.getArray()[0].getGeometry();
+        //     var features = pointsLayer.getSource().getFeatures();
+
+        //     for (let i = 0, j = features.length; i < j;i++) {
+        //         if (polygon.intersectsExtent(features[i].getGeometry().getExtent())) {
+        //             featureOverlay.getSource().addFeature(features[i]);
+        //         }
+        //     }
+
+        //     //Show selected features
+        //     if (featureOverlay.getSource().getFeatures().length > 0) {
+        //         setTimeout(function () {
+        //             ShowSelectedFeaturesInfo();
+        //         }, 300);
+        //     }
+
+        // }, this);
+
+
+        ///* //////////// SUPPORTING FUNCTIONS */
+
+        function delaySelectActivate() {
+            setTimeout(function () {
+                // select.setActive(true)
+            }, 300);
+        }
+
+        /* permalink */
+        var shouldUpdate = true;
+        var view = map.getView();
+        var updatePermalink = function () {
+            if (!shouldUpdate) {
+                shouldUpdate = true;
+                return;
+            }
+
+            var center = view.getCenter();
+            var hash = '#map=' +
+                view.getZoom() + '/' +
+                Math.round(center[0] * 100) / 100 + '/' +
+                Math.round(center[1] * 100) / 100 + '/' +
+                view.getRotation();
+            var state = {
+                zoom: view.getZoom(),
+                center: view.getCenter(),
+                rotation: view.getRotation()
+            };
+            window.history.pushState(state, 'map', hash);
+        };
+
+        map.on('moveend', updatePermalink);
+
+        window.addEventListener('popstate', function (event) {
+            if (event.state === null) {
+                return;
+            }
+            map.getView().setCenter(event.state.center);
+            map.getView().setZoom(event.state.zoom);
+            map.getView().setRotation(event.state.rotation);
+            shouldUpdate = false;
+        });
+
+
+        /*Highlight points*/
+
+        var highlightStyle = new ol.style.Style({
+            image: new ol.style.Circle({
+                radius: 5,
+                fill: new ol.style.Fill({ color: '#3b78ff' }),
+                stroke: new ol.style.Stroke({ color: '#FFF', width: 1 })
+            }),
+            stroke: new ol.style.Stroke({
+                color: '#506afa',
+                width: 3
+            }),
+            fill: new ol.style.Fill({
+                color: 'rgba(0,0,0,0.0)'
+            }),
+            text: new ol.style.Text({
+                font: '12px Calibri,sans-serif',
+                fill: new ol.style.Fill({
+                    color: '#000'
+                }),
+                stroke: new ol.style.Stroke({
+                    color: '#f00',
+                    width: 3
+                })
+            })
+        });
+
+        var featureOverlay = new ol.layer.Vector({
+            renderMode: 'image',
+            source: new ol.source.Vector(),
+            map: map,
+            style: function (feature) {
+                return highlightStyle;
+            }
+        });
+
+        /*Selected Point*/
+
+        var pointedStyle = new ol.style.Style({
+            image: new ol.style.Circle({
+                radius: 6,
+                fill: new ol.style.Fill({ color: '#ffe12e' }),
+                stroke: new ol.style.Stroke({ color: '#FFF', width: 1 })
+            })
+        });
+
+        var featurePointed = new ol.layer.Vector({
+            renderMode: 'image',
+            source: new ol.source.Vector(),
+            map: map,
+            style: function (feature) {
+                
+                return pointedStyle;
+            }
+        });
+
+        var displayFeatureInfo = function (pixel) {
+            var feature = map.forEachFeatureAtPixel(pixel, function (feature) {
+                return feature;
+            });
+            console.log("Show Feature");
+            console.log(feature);
+            DisplayFeature(feature);
+        };
+
+
+        function DisplayFeature(feature) {
+            if (feature == undefined || feature == polygonSelect) {
+                return false;
+            }
+
+            console.log("Continue!!");
+
+            // Verifica si un poligono - Región
+            if (feature.getGeometry().getType() == "Polygon" || feature.getGeometry().getType() == "MultiPolygon") {
+                drawingLayer.getSource().clear();
+                featureOverlay.getSource().clear();
+                featurePointed.getSource().clear(); 
+                let polygon = feature.getGeometry();
+
+                let features = pointsLayer.getSource().getFeatures();
+
+                for (var i = 0; i < features.length; i++) {
+                    if (polygon.intersectsExtent(features[i].getGeometry().getExtent())) {
+                        featureOverlay.getSource().addFeature(features[i]);
+                    }
+                }
+
+                //Show selected features
+                featureOverlay.getSource().addFeature(feature);
+                if (featureOverlay.getSource().getFeatures().length > 0) {
+                    let content = "";
+                    console.log(featureOverlay.getSource().getFeatures());
+                    featureOverlay.getSource().getFeatures().sort(OrderFeatureAsc).forEach(x => content += "Punto: " + x.getProperties().idpunto + " " + "Publicación: " + x.getProperties().idpublicacion + "<br/>")
+                    ShowInformation(content);
+                    ShowSelectedFeaturesInfo();
+                } else {
+                    ClearSearchResults();
+                }
+
+                let ubigeo = feature.get("FIRST_IDDP") || feature.get("FIRST_IDPR") || feature.get("IDDIST");
+
+                SetComboUbigeo(ubigeo);
+            } else {
+
+                if (feature) {
+                    PublicationDetail(feature.get('idpublicacion'), feature.get('idpunto'));
+                } else {
+                    info.innerHTML = '&nbsp;';
+                }
+            }
+        }
+
+        map.on('pointermove', function (evt) {
+            if (evt.dragging) {
+                return;
+            }
+        });
+
+        map.on('click', function (evt) {
+            if(!selected){
+                if (!map.getInteractions().getArray().find(x => x === draw)) {
+                    displayFeatureInfo(evt.pixel);
+                    console.log(evt.pixel);
+                }
+            }
+        });
+
+        document.getElementById("sidebar").style.display = '';
+        // document.getElementsByClassName('ol-full-screen')[0].addEventListener('click', SelectFullScreen, false);
+    </script>
+    <script src="js/bootstrap/bootstrap.js" defer></script>
+        <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-84729-18"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'UA-84729-18')
+    </script>
+</body>
+</html>
